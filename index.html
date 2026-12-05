@@ -147,9 +147,35 @@ function bootBoard(){
     const t=ctx.currentTime+start; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
     g.gain.exponentialRampToValueAtTime(.001,t+dur); o.start(t); o.stop(t+dur+.05);
   }
+  /* Old-school gym scoreboard horn: an electromechanical buzzer driven by
+     60 Hz AC (~120 Hz rasp), rich in harmonics, honky mid-range, flat and loud,
+     with an abrupt cutoff. */
+  function horn(dur){
+    if(!ctx) return;
+    const t=ctx.currentTime;
+    const out=ctx.createGain(); out.gain.setValueAtTime(0,t);
+    out.gain.linearRampToValueAtTime(.32,t+.015);
+    out.gain.setValueAtTime(.32,t+dur-.03); out.gain.linearRampToValueAtTime(0,t+dur);
+    // distortion for the gritty, overdriven speaker sound
+    const shaper=ctx.createWaveShaper(), curve=new Float32Array(1024);
+    for(let i=0;i<1024;i++){ const x=i/511.5-1; curve[i]=Math.tanh(x*4); }
+    shaper.curve=curve;
+    // nasal "honk": boost the mids, roll off the extreme lows and highs
+    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=180;
+    const peak=ctx.createBiquadFilter(); peak.type='peaking'; peak.frequency.value=900; peak.Q.value=1.2; peak.gain.value=12;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3500;
+    const mix=ctx.createGain(); mix.gain.value=.5;
+    mix.connect(shaper); shaper.connect(hp); hp.connect(peak); peak.connect(lp); lp.connect(out); out.connect(ctx.destination);
+    // buzzer armature (~120 Hz) plus a slightly detuned partner for a rough beat
+    [[120,'square'],[121.5,'sawtooth'],[240,'square']].forEach(([f,type],k)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=type; o.frequency.value=f; g.gain.value=k===2?.35:.6;
+      o.connect(g); g.connect(mix); o.start(t); o.stop(t+dur+.05);
+    });
+  }
   const sounds={
     reveal(){ tone(1046,0,.5,'sine',.3); tone(1568,.08,.7,'sine',.25); tone(2093,.16,.9,'triangle',.12); },
-    strike(){ tone(110,0,.9,'sawtooth',.35); tone(117,0,.9,'square',.15); },
+    strike(){ horn(1.4); },
     award(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.11,.5,'triangle',.25)); },
     title(){ [392,523,659,784].forEach((f,i)=>tone(f,i*.15,.6,'triangle',.22)); }
   };
