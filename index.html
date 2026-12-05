@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Feud Game</title>
+<title>Family Christmas Feud</title>
 <style>
-:root{--deep:#04133a;--blue:#0b2f7d;--blue2:#1747b3;--gold:#f7c948;--gold2:#c38f12;--red:#e3262b}
+:root{--deep:#03200f;--g1:#0b4d27;--g2:#13703a;--g3:#22a05a;--snow:#ffffff;--frost:#d9f2e3;--gold:#f7c948;--gold2:#c38f12;--red:#e3262b}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif}
 
 /* ================= HOST ================= */
-body.host{background:#eef1f6;color:#18202f}
-.hbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#0b2f7d;color:#fff;position:sticky;top:0;z-index:5}
+body.host{background:#eef5f0;color:#18202f}
+.hbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#0b4d27;color:#fff;position:sticky;top:0;z-index:5}
 .hbar h1{font-size:18px;margin:0 12px 0 0}
-.tabs button{background:transparent;color:#cfe0ff;border:0;padding:8px 14px;font-size:15px;cursor:pointer;border-radius:6px}
-.tabs button.on{background:#fff;color:#0b2f7d;font-weight:600}
+.tabs button{background:transparent;color:#cdeed9;border:0;padding:8px 14px;font-size:15px;cursor:pointer;border-radius:6px}
+.tabs button.on{background:#fff;color:#0b4d27;font-weight:600}
 .hbar .sp{flex:1}
 .wrap{max-width:1100px;margin:0 auto;padding:18px}
 .panel{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-button.b{border:1px solid #c7cfdd;background:#fff;padding:8px 14px;border-radius:7px;font-size:14px;cursor:pointer}
+button.b,label.b{display:inline-block;border:1px solid #c7cfdd;background:#fff;padding:8px 14px;border-radius:7px;font-size:14px;cursor:pointer}
 button.b:hover{background:#f3f6fb}
-button.pri{background:#0b2f7d;color:#fff;border-color:#0b2f7d}
-button.pri:hover{background:#1747b3}
+button.pri{background:#0b4d27;color:#fff;border-color:#0b4d27}
+button.pri:hover{background:#13703a}
 button.gold{background:var(--gold);border-color:var(--gold2);font-weight:600}
 button.red{background:var(--red);color:#fff;border-color:#b31b1f;font-weight:700}
 button.big{font-size:17px;padding:12px 20px}
@@ -32,14 +32,14 @@ input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c7cfdd;bord
 .ans{display:grid;grid-template-columns:34px 1fr 60px auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid #e3e7ef;margin-bottom:6px}
 .ans.s1{background:#e5f6e8;border-color:#a7dcb1}
 .ans.s2{background:#eef0f4;color:#7a8396}
-.ans .n{width:30px;height:30px;border-radius:50%;background:#0b2f7d;color:#fff;display:grid;place-items:center;font-weight:700}
+.ans .n{width:30px;height:30px;border-radius:50%;background:#0b4d27;color:#fff;display:grid;place-items:center;font-weight:700}
 .ans .t{font-weight:600}
 .ans .p{text-align:right;font-weight:700}
-.stat{font-size:28px;font-weight:800;color:#0b2f7d}
+.stat{font-size:28px;font-weight:800;color:#0b4d27}
 .strk{font-size:26px;color:var(--red);font-weight:900;letter-spacing:4px;min-width:90px}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .team{border:1px solid #e3e7ef;border-radius:10px;padding:12px}
-.team .sc{font-size:34px;font-weight:800;color:#0b2f7d}
+.team .sc{font-size:34px;font-weight:800;color:#0b4d27}
 .rcard{border:1px solid #e3e7ef;border-radius:10px;padding:12px;margin-bottom:12px}
 .rcard .ah{display:grid;grid-template-columns:28px 1fr 80px;gap:6px;margin-top:6px;align-items:center}
 .rcard .qin{width:100%;font-size:16px;font-weight:600}
@@ -50,42 +50,48 @@ input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c7cfdd;bord
 /* ================= BOARD ================= */
 body.board{background:var(--deep);color:#fff;overflow:hidden;height:100vh;user-select:none;cursor:default}
 .bwrap{height:100vh;display:flex;flex-direction:column;padding:2.2vh 3vw;gap:2vh;
-  background:radial-gradient(ellipse at 50% 30%,#1a4fc4 0%,#0b2f7d 40%,#04133a 85%)}
+  background:radial-gradient(ellipse at 50% 25%,#1c8a4a 0%,#0b4d27 42%,#03200f 88%)}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-50% 0}}
+.shimmer{background:linear-gradient(110deg,#ffffff 0%,#ffffff 35%,#bff5d3 44%,#ffffff 48%,#fffbe0 52%,#bff5d3 56%,#ffffff 65%,#ffffff 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 3.2s linear infinite;
+  filter:drop-shadow(0 .35vh 0 #04361a) drop-shadow(0 0 1.2vh rgba(255,255,255,.55))}
 .btop{display:flex;align-items:center;justify-content:center;gap:4vw}
-.btitle{font-size:4.4vh;font-weight:900;letter-spacing:.3vw;color:var(--gold);text-shadow:0 .4vh 0 #7a5600,0 0 2vh rgba(247,201,72,.5);text-transform:uppercase}
-.bank{min-width:14vw;text-align:center;font-size:7vh;font-weight:900;padding:.6vh 2vw;border:.6vh solid var(--gold);border-radius:1.4vh;
-  background:linear-gradient(#0a2a73,#051a4c);box-shadow:0 0 3vh rgba(247,201,72,.35) inset}
-.bq{align-self:center;max-width:90vw;text-align:center;font-size:4.6vh;font-weight:800;line-height:1.15;padding:1vh 3vw;border:.4vh solid var(--gold);border-radius:1.2vh;background:rgba(4,19,58,.7);text-shadow:0 .3vh .4vh rgba(0,0,0,.6)}
+.btitle{flex:1;font-size:3.6vh;font-weight:900;letter-spacing:.2vw;text-transform:uppercase;white-space:nowrap;text-align:center}
+.bank{min-width:14vw;text-align:center;font-size:7vh;font-weight:900;padding:.6vh 2vw;border:.6vh solid #fff;border-radius:1.4vh;
+  background:linear-gradient(#0f5a2e,#063a1c);box-shadow:0 0 3vh rgba(255,255,255,.3),0 0 3vh rgba(255,255,255,.15) inset}
+.bq{align-self:center;max-width:90vw;text-align:center;font-size:4.6vh;font-weight:800;line-height:1.15;padding:1vh 3vw;border:.4vh solid #fff;border-radius:1.2vh;background:rgba(3,32,15,.7);text-shadow:0 .3vh .4vh rgba(0,0,0,.6)}
 .bq:empty{display:none}
 .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);grid-auto-flow:column;gap:1.6vh 1.6vw;
-  padding:1.6vh;border:.7vh solid var(--gold);border-radius:2vh;background:#06194d;box-shadow:0 0 4vh rgba(0,0,0,.6)}
+  padding:1.6vh;border:.7vh solid #fff;border-radius:2vh;background:#04301a;box-shadow:0 0 4vh rgba(0,0,0,.6),0 0 2.5vh rgba(255,255,255,.25)}
 .slot{perspective:120vh}
 .card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
 .slot.rev .card{transform:rotateX(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:1vh;display:flex;align-items:center;border:.35vh solid #5f8cff}
-.front{justify-content:center;background:linear-gradient(#2b63e0,#1240a8 55%,#0d3388)}
-.front .num{width:8.5vh;height:6.2vh;border-radius:50%;background:radial-gradient(#1747b3,#06215f);border:.4vh solid #9fbcff;
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:1vh;display:flex;align-items:center;border:.35vh solid #8fe0b0}
+.front{justify-content:center;background:linear-gradient(#25a35c,#147a3e 55%,#0e5f30)}
+.front .num{width:8.5vh;height:6.2vh;border-radius:50%;background:radial-gradient(#169048,#063a1c);border:.4vh solid #fff;
   display:grid;place-items:center;font-size:4.6vh;font-weight:900;text-shadow:0 .3vh 0 #000}
-.back{transform:rotateX(180deg);background:linear-gradient(#3f7bff,#1d4fc2);justify-content:space-between;padding:0 0 0 2vw}
-.back .at{font-size:4.2vh;font-weight:800;text-transform:uppercase;text-shadow:0 .3vh 0 rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.back .ap{height:100%;min-width:9vw;display:grid;place-items:center;font-size:5vh;font-weight:900;background:#0a2a73;border-left:.35vh solid #5f8cff;border-radius:0 .7vh .7vh 0}
-.slot.empty .front{background:#0a2560;border-color:#203f8a}
-.slot.nopts .back{background:linear-gradient(#5d6d93,#3c4a6e)}
+.back{transform:rotateX(180deg);background:linear-gradient(#ffffff,#e2f5ea);color:#0b4d27;justify-content:space-between;padding:0 0 0 2vw;border-color:#fff}
+.back .at{font-size:4.2vh;font-weight:900;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back .ap{height:100%;min-width:9vw;display:grid;place-items:center;font-size:5vh;font-weight:900;color:#fff;background:#0b4d27;border-left:.35vh solid #8fe0b0;border-radius:0 .7vh .7vh 0}
+.slot.empty .front{background:#0a3d20;border-color:#1d5c36}
+.slot.nopts .back{background:linear-gradient(#c9d6ce,#a9b9b0)}
 .bbottom{display:flex;justify-content:space-between;align-items:flex-end;gap:2vw}
-.bteam{min-width:22vw;text-align:center;padding:1vh 1.5vw;border:.5vh solid var(--gold);border-radius:1.4vh;background:linear-gradient(#0a2a73,#051a4c)}
-.bteam .nm{font-size:3vh;font-weight:800;text-transform:uppercase;color:var(--gold)}
+.bteam{min-width:22vw;text-align:center;padding:1vh 1.5vw;border:.5vh solid #fff;border-radius:1.4vh;background:linear-gradient(#0f5a2e,#063a1c)}
+.bteam .nm{font-size:3vh;font-weight:800;text-transform:uppercase;color:var(--frost)}
 .bteam .sc{font-size:7vh;font-weight:900;line-height:1.05}
 .bstrikes{font-size:7vh;font-weight:900;color:var(--red);letter-spacing:1vw;text-shadow:0 0 2vh rgba(227,38,43,.7)}
-.mult{font-size:2.6vh;font-weight:800;color:var(--gold);text-align:center}
-.xover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vw;pointer-events:none;opacity:0;transition:opacity .15s}
+.mult{font-size:2.6vh;font-weight:800;color:#fff;text-align:center}
+.xover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vw;pointer-events:none;opacity:0;transition:opacity .15s;z-index:20}
 .xover.on{opacity:1}
 .xover span{font-size:42vh;font-weight:900;color:var(--red);line-height:1;-webkit-text-stroke:1vh #fff;text-shadow:0 0 6vh rgba(227,38,43,.9);font-family:Arial Black,Arial,sans-serif}
-.titlescr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(ellipse at center,#1a4fc4 0%,#0b2f7d 45%,#04133a 90%)}
-.titlescr .big{font-size:15vh;font-weight:900;color:var(--gold);text-transform:uppercase;text-align:center;line-height:1;
-  text-shadow:0 1vh 0 #7a5600,0 0 6vh rgba(247,201,72,.6);padding:0 4vw}
-.titlescr .sub{margin-top:5vh;font-size:4vh;font-weight:700;display:flex;gap:6vw}
-.soundgate{position:fixed;bottom:2vh;right:2vw;background:rgba(0,0,0,.6);padding:1vh 1.5vw;border-radius:1vh;font-size:2vh;cursor:pointer}
+.titlescr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;z-index:10;
+  background:radial-gradient(ellipse at center,#1c8a4a 0%,#0b4d27 45%,#03200f 90%)}
+.titlescr .big{font-size:14vh;font-weight:900;text-transform:uppercase;text-align:center;line-height:1.02;padding:0 4vw;position:relative;z-index:2}
+.titlescr .tree{font-size:9vh;margin-bottom:2vh;position:relative;z-index:2}
+.titlescr .sub{margin-top:5vh;font-size:4vh;font-weight:700;display:flex;gap:6vw;position:relative;z-index:2}
+.flake{position:absolute;top:-5vh;color:#fff;opacity:.85;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,-5vh) rotate(0)}100%{transform:translate(4vw,110vh) rotate(360deg)}}
+.soundgate{position:fixed;bottom:2vh;right:2vw;background:rgba(0,0,0,.6);padding:1vh 1.5vw;border-radius:1vh;font-size:2vh;cursor:pointer;z-index:30}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
 .pulse{animation:pulse .5s ease 2}
 </style>
@@ -106,11 +112,11 @@ const SAMPLE_ROUNDS = [
 
 function freshRound(){ return {rev:[],strikes:0,awarded:false}; }
 function defaultState(){
-  return {title:"Family Feud",showQuestion:true,v2:1,screen:"title",
+  return {title:"Family Christmas Feud",showQuestion:true,v2:1,v3:1,music:{on:true,vol:.5,src:"carols"},screen:"title",
     teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}],
     rounds:JSON.parse(JSON.stringify(SAMPLE_ROUNDS)),cur:0,rs:freshRound(),ev:{n:0,kind:""}};
 }
-function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rounds){ if(!s.v2){ s.showQuestion=true; s.v2=1; } return s; } }catch(e){} return defaultState(); }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rounds){ if(!s.v2){ s.showQuestion=true; s.v2=1; } if(!s.v3){ if(!s.title||s.title==='Family Feud') s.title='Family Christmas Feud'; s.music={on:true,vol:.5,src:'carols'}; s.v3=1; } return s; } }catch(e){} return defaultState(); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function curRound(S){ return S.rounds[S.cur] || {q:"",mult:1,answers:[]}; }
 function bankOf(S){
@@ -125,7 +131,7 @@ function bootBoard(){
   document.body.className='board';
   document.body.innerHTML=`
    <div class="bwrap">
-     <div class="btop"><div class="btitle" id="bt"></div><div class="bank" id="bb">0</div><div class="btitle" style="visibility:hidden" id="bt2"></div></div>
+     <div class="btop"><div class="btitle shimmer" id="bt"></div><div class="bank" id="bb">0</div><div class="btitle" style="visibility:hidden" id="bt2"></div></div>
      <div class="bq" id="bqq"></div>
      <div class="grid" id="bg"></div>
      <div class="bbottom">
@@ -135,12 +141,16 @@ function bootBoard(){
      </div>
    </div>
    <div class="xover" id="xo"></div>
-   <div class="titlescr hidden" id="ts"><div class="big" id="tsb"></div><div class="sub" id="tss"></div></div>
+   <div class="titlescr hidden" id="ts"><div class="tree">🎄</div><div class="big shimmer" id="tsb"></div><div class="sub" id="tss"></div></div>
    <div class="soundgate" id="sg">🔈 Click anywhere to enable sound · F11 for fullscreen</div>`;
 
   let ctx=null, lastEv=null, lastRound=null, xTimer=null;
   const sg=document.getElementById('sg');
-  document.addEventListener('click',()=>{ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); } sg.classList.add('hidden'); });
+  document.addEventListener('click',()=>{ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); } if(ctx.state==='suspended') ctx.resume(); sg.classList.add('hidden'); if(lastS) updateMusic(lastS); });
+  let lastS=null;
+  // snowfall on the title screen
+  (()=>{ const ts=document.getElementById('ts'); for(let i=0;i<45;i++){ const f=document.createElement('div'); f.className='flake'; f.textContent=Math.random()<.5?'❄':'•';
+    f.style.left=(Math.random()*100)+'vw'; f.style.fontSize=(1+Math.random()*2.5)+'vh'; f.style.animationDuration=(6+Math.random()*8)+'s'; f.style.animationDelay=(-Math.random()*14)+'s'; ts.appendChild(f); } })();
 
   function tone(freq,start,dur,type='sine',vol=.25){
     if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain();
@@ -170,6 +180,67 @@ function bootBoard(){
       o.connect(g); g.connect(mix); o.start(t); o.stop(t+dur+.05);
     });
   }
+  /* ---------- Christmas music (public-domain carols, synthesized here) ---------- */
+  const SONGS=[
+   {name:'Jingle Bells',bpm:200,notes:'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4'},
+   {name:'Deck the Halls',bpm:150,notes:'G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5 E4:1 D4:1 C4:2'},
+   {name:'We Wish You a Merry Christmas',bpm:170,notes:'D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3'}
+  ];
+  const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+  function hz(n){ const m=n.match(/^([A-G]#?)(\d)$/); return 440*Math.pow(2,((+m[2]+1)*12+NOTE[m[1]]-69)/12); }
+  let mus={playing:false,bus:null,timer:null,src:null,fileBuf:null,fileNode:null,decoded:null};
+  function bell(bus,f,t,d){ // music-box / glockenspiel voice
+    [[1,'sine',.35],[2,'sine',.12],[3,'triangle',.05]].forEach(([mul,type,v])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.value=f*mul;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.4,d*1.6));
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t+Math.max(.4,d*1.6)+.05); });
+  }
+  let noiseBuf=null;
+  function sleigh(bus,t){ // jingle bells shaker
+    if(!noiseBuf){ noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.2,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    const n=ctx.createBufferSource(); n.buffer=noiseBuf; const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.12);
+    n.connect(hp); hp.connect(g); g.connect(bus); n.start(t); n.stop(t+.15);
+  }
+  function startCarols(){
+    let song=0, idx=0, next=ctx.currentTime+.15, beatT=next;
+    const songs=SONGS.map(s=>({bpm:s.bpm,notes:s.notes.split(' ').map(x=>{ const [n,d]=x.split(':'); return [hz(n),+d]; })}));
+    mus.timer=setInterval(()=>{
+      if(!ctx) return;
+      while(next<ctx.currentTime+.6){
+        const S=songs[song], spb=60/S.bpm, [f,d]=S.notes[idx];
+        bell(mus.bus,f,next,d*spb); bell(mus.bus,f/2,next,d*spb*.9);
+        while(beatT<next+d*spb){ sleigh(mus.bus,beatT); beatT+=spb; }
+        next+=d*spb; idx++;
+        if(idx>=S.notes.length){ idx=0; song=(song+1)%songs.length; next+=spb*2; beatT=next; }
+      }
+    },120);
+  }
+  async function startFile(){
+    if(!mus.fileBuf) return;
+    try{ if(!mus.decoded) mus.decoded=await ctx.decodeAudioData(mus.fileBuf.slice(0)); }catch(e){ return; }
+    if(!mus.playing||mus.src!=='file') return;
+    const n=ctx.createBufferSource(); n.buffer=mus.decoded; n.loop=true; n.connect(mus.bus); n.start(); mus.fileNode=n;
+  }
+  function stopMusic(){
+    if(!mus.playing) return; mus.playing=false; clearInterval(mus.timer); mus.timer=null;
+    const bus=mus.bus, t=ctx.currentTime; bus.gain.setTargetAtTime(0,t,.25);
+    const fn=mus.fileNode; mus.fileNode=null; setTimeout(()=>{ try{ fn&&fn.stop(); }catch(_){} bus.disconnect(); },1500);
+  }
+  function updateMusic(S){
+    if(!ctx) return;
+    const m=S.music||{on:true,vol:.5,src:'carols'};
+    const want=S.screen==='title'&&m.on&&(m.src!=='file'||mus.fileBuf);
+    if(mus.playing&&(!want||mus.src!==m.src)) stopMusic();
+    if(want&&!mus.playing){
+      mus.playing=true; mus.src=m.src; mus.bus=ctx.createGain(); mus.bus.gain.value=0; mus.bus.connect(ctx.destination);
+      mus.bus.gain.setTargetAtTime(m.vol*.8,ctx.currentTime,.3);
+      if(m.src==='file') startFile(); else startCarols();
+    } else if(mus.playing){ mus.bus.gain.setTargetAtTime(m.vol*.8,ctx.currentTime,.1); }
+  }
+  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='feud-music'){
+    if(mus.playing&&mus.src==='file') stopMusic();
+    mus.fileBuf=e.data.buf; mus.decoded=null; if(lastS) updateMusic(lastS); } });
   const sounds={
     reveal(){ tone(1046,0,.5,'sine',.3); tone(1568,.08,.7,'sine',.25); tone(2093,.16,.9,'triangle',.12); },
     strike(){ horn(.75); },
@@ -224,6 +295,7 @@ function bootBoard(){
       if(k==='award'){ const el=document.getElementById('t'+S.ev.team); if(el){ el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); } }
     }
     lastEv=S.ev.n;
+    lastS=S; updateMusic(S);
   }
 
   render(load());
@@ -234,11 +306,13 @@ function bootBoard(){
 
 /* ===================== HOST ===================== */
 function bootHost(){
-  let S=load(), boardWin=null, tab='play';
+  let S=load(), boardWin=null, tab='play', musicBuf=null, musicName='';
+  if(!S.music) S.music={on:true,vol:.5,src:'carols'};
+  function sendMusic(){ if(musicBuf&&boardWin&&!boardWin.closed){ try{ boardWin.postMessage({type:'feud-music',buf:musicBuf},'*'); }catch(e){} } }
   document.body.className='host';
   document.body.innerHTML=`
   <div class="hbar">
-    <h1>🎤 Feud Host</h1>
+    <h1>🎄 Christmas Feud Host</h1>
     <div class="tabs"><button data-t="play" class="on">Play</button><button data-t="edit">Questions</button><button data-t="settings">Settings</button></div>
     <div class="sp"></div>
     <span id="bstat" class="muted" style="color:#cfe0ff"></span>
@@ -257,7 +331,7 @@ function bootHost(){
     status();
   }
   function status(){ document.getElementById('bstat').textContent = boardWin&&!boardWin.closed ? 'Board connected ✓' : 'Board not open'; }
-  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='feud-ready'){ if(!boardWin||boardWin.closed) boardWin=e.source; send(); } });
+  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='feud-ready'){ if(!boardWin||boardWin.closed) boardWin=e.source; sendMusic(); send(); } });
   document.getElementById('openBoard').onclick=()=>{
     boardWin=window.open(location.href.split('#')[0]+'#board','feudBoard','width=1280,height=720');
     setTimeout(()=>send(),400);
@@ -328,16 +402,35 @@ function bootHost(){
     </div>
     <div class="teams">${S.teams.map((t,i)=>`
       <div class="team panel" style="margin:0">
-        <div class="muted">${esc(t.name)}</div><div class="sc">${t.score}</div>
+        <div class="muted">Team name</div><input data-tname="${i}" value="${esc(t.name)}" style="width:100%;font-weight:700;font-size:17px;margin:2px 0 6px">
+        <div class="sc">${t.score}</div>
         <div class="row"><button class="b" data-adj="${i}" data-d="-10">−10</button><button class="b" data-adj="${i}" data-d="-1">−1</button>
         <button class="b" data-adj="${i}" data-d="1">+1</button><button class="b" data-adj="${i}" data-d="10">+10</button>
         <input type="number" style="width:80px" id="cust${i}" placeholder="pts"><button class="b" data-cust="${i}">Add</button></div>
       </div>`).join('')}</div>
+    <div class="panel" style="margin-top:14px">
+      <div class="row"><b>🎵 Title-screen music</b>
+        <label><input type="checkbox" id="mOn" ${S.music.on?'checked':''}> On</label>
+        <select id="mSrc"><option value="carols" ${S.music.src==='carols'?'selected':''}>Christmas carols (built in)</option>
+          <option value="file" ${S.music.src==='file'?'selected':''}>My own music file</option></select>
+        <label class="b" style="cursor:pointer">Choose file…<input type="file" id="mFile" accept="audio/*" class="hidden"></label>
+        <span class="muted" id="mName">${esc(musicName|| (S.music.src==='file'?'No file chosen yet':''))}</span>
+        <span style="flex:1"></span>
+        Volume <input type="range" id="mVol" min="0" max="1" step="0.05" value="${S.music.vol}">
+      </div>
+      <p class="muted" style="margin:6px 0 0">Plays on the TV while the title screen is up and fades out when you show the board. Built-in carols: Jingle Bells, Deck the Halls, We Wish You a Merry Christmas.</p>
+    </div>
     <p class="muted" style="margin-top:14px">Keys: <span class="kbd">1</span>–<span class="kbd">8</span> reveal ·
       <span class="kbd">X</span> strike · <span class="kbd">B</span> buzz only · <span class="kbd">←</span>/<span class="kbd">→</span> change round ·
       <span class="kbd">T</span> title screen</p>`;
 
     el.querySelector('#roundSel').onchange=e=>A.go(+e.target.value);
+    el.querySelectorAll('[data-tname]').forEach(i=>{ i.oninput=()=>{ const n=+i.dataset.tname; S.teams[n].name=i.value; send(); const ab=el.querySelector('[data-award="'+n+'"]'); if(ab) ab.textContent='Award → '+i.value; }; });
+    el.querySelector('#mOn').onchange=e=>{ S.music.on=e.target.checked; send(); };
+    el.querySelector('#mSrc').onchange=e=>{ S.music.src=e.target.value; send(); renderPlay(); };
+    el.querySelector('#mVol').oninput=e=>{ S.music.vol=+e.target.value; send(); };
+    el.querySelector('#mFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+      rd.onload=()=>{ musicBuf=rd.result; musicName=f.name; S.music.src='file'; sendMusic(); send(); renderPlay(); }; rd.readAsArrayBuffer(f); };
     el.querySelector('#multSel').onchange=e=>{ r.mult=+e.target.value; send(); renderPlay(); };
     el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>A.reveal(+b.dataset.rev,1));
     el.querySelectorAll('[data-rev0]').forEach(b=>b.onclick=()=>A.reveal(+b.dataset.rev0,2));

@@ -1,6 +1,6 @@
-# Feud Game
+# Family Christmas Feud
 
-A family-feud-style game show that runs in a web browser. There are two windows: a host control panel and a game board for the TV.
+A Christmas family-feud-style game show that runs in a web browser, with green-and-white styling and built-in carol music on the title screen. There are two windows: a host control panel and a game board for the TV.
 
 **Play online:** https://logantorrance.github.io/fued-game/
 
