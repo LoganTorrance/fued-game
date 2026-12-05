@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feud Game</title>
+<style>
+:root{--deep:#04133a;--blue:#0b2f7d;--blue2:#1747b3;--gold:#f7c948;--gold2:#c38f12;--red:#e3262b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+
+/* ================= HOST ================= */
+body.host{background:#eef1f6;color:#18202f}
+.hbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#0b2f7d;color:#fff;position:sticky;top:0;z-index:5}
+.hbar h1{font-size:18px;margin:0 12px 0 0}
+.tabs button{background:transparent;color:#cfe0ff;border:0;padding:8px 14px;font-size:15px;cursor:pointer;border-radius:6px}
+.tabs button.on{background:#fff;color:#0b2f7d;font-weight:600}
+.hbar .sp{flex:1}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.panel{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button.b{border:1px solid #c7cfdd;background:#fff;padding:8px 14px;border-radius:7px;font-size:14px;cursor:pointer}
+button.b:hover{background:#f3f6fb}
+button.pri{background:#0b2f7d;color:#fff;border-color:#0b2f7d}
+button.pri:hover{background:#1747b3}
+button.gold{background:var(--gold);border-color:var(--gold2);font-weight:600}
+button.red{background:var(--red);color:#fff;border-color:#b31b1f;font-weight:700}
+button.big{font-size:17px;padding:12px 20px}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c7cfdd;border-radius:6px;background:#fff}
+.muted{color:#6b7487;font-size:13px}
+.q{font-size:22px;font-weight:600;margin:10px 0 14px}
+.ans{display:grid;grid-template-columns:34px 1fr 60px auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid #e3e7ef;margin-bottom:6px}
+.ans.s1{background:#e5f6e8;border-color:#a7dcb1}
+.ans.s2{background:#eef0f4;color:#7a8396}
+.ans .n{width:30px;height:30px;border-radius:50%;background:#0b2f7d;color:#fff;display:grid;place-items:center;font-weight:700}
+.ans .t{font-weight:600}
+.ans .p{text-align:right;font-weight:700}
+.stat{font-size:28px;font-weight:800;color:#0b2f7d}
+.strk{font-size:26px;color:var(--red);font-weight:900;letter-spacing:4px;min-width:90px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team{border:1px solid #e3e7ef;border-radius:10px;padding:12px}
+.team .sc{font-size:34px;font-weight:800;color:#0b2f7d}
+.rcard{border:1px solid #e3e7ef;border-radius:10px;padding:12px;margin-bottom:12px}
+.rcard .ah{display:grid;grid-template-columns:28px 1fr 80px;gap:6px;margin-top:6px;align-items:center}
+.rcard .qin{width:100%;font-size:16px;font-weight:600}
+.kbd{display:inline-block;border:1px solid #c7cfdd;border-bottom-width:2px;border-radius:4px;padding:0 6px;font-size:12px;background:#fafbfd}
+.hidden{display:none!important}
+.warn{background:#fff6dd;border:1px solid #f1d27a;padding:8px 12px;border-radius:8px;font-size:14px}
+
+/* ================= BOARD ================= */
+body.board{background:var(--deep);color:#fff;overflow:hidden;height:100vh;user-select:none;cursor:default}
+.bwrap{height:100vh;display:flex;flex-direction:column;padding:2.2vh 3vw;gap:2vh;
+  background:radial-gradient(ellipse at 50% 30%,#1a4fc4 0%,#0b2f7d 40%,#04133a 85%)}
+.btop{display:flex;align-items:center;justify-content:center;gap:4vw}
+.btitle{font-size:4.4vh;font-weight:900;letter-spacing:.3vw;color:var(--gold);text-shadow:0 .4vh 0 #7a5600,0 0 2vh rgba(247,201,72,.5);text-transform:uppercase}
+.bank{min-width:14vw;text-align:center;font-size:7vh;font-weight:900;padding:.6vh 2vw;border:.6vh solid var(--gold);border-radius:1.4vh;
+  background:linear-gradient(#0a2a73,#051a4c);box-shadow:0 0 3vh rgba(247,201,72,.35) inset}
+.bq{text-align:center;font-size:3.6vh;font-weight:700;min-height:4.5vh;text-shadow:0 .3vh .4vh rgba(0,0,0,.5)}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);grid-auto-flow:column;gap:1.6vh 1.6vw;
+  padding:1.6vh;border:.7vh solid var(--gold);border-radius:2vh;background:#06194d;box-shadow:0 0 4vh rgba(0,0,0,.6)}
+.slot{perspective:120vh}
+.card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.slot.rev .card{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:1vh;display:flex;align-items:center;border:.35vh solid #5f8cff}
+.front{justify-content:center;background:linear-gradient(#2b63e0,#1240a8 55%,#0d3388)}
+.front .num{width:8.5vh;height:6.2vh;border-radius:50%;background:radial-gradient(#1747b3,#06215f);border:.4vh solid #9fbcff;
+  display:grid;place-items:center;font-size:4.6vh;font-weight:900;text-shadow:0 .3vh 0 #000}
+.back{transform:rotateX(180deg);background:linear-gradient(#3f7bff,#1d4fc2);justify-content:space-between;padding:0 0 0 2vw}
+.back .at{font-size:4.2vh;font-weight:800;text-transform:uppercase;text-shadow:0 .3vh 0 rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back .ap{height:100%;min-width:9vw;display:grid;place-items:center;font-size:5vh;font-weight:900;background:#0a2a73;border-left:.35vh solid #5f8cff;border-radius:0 .7vh .7vh 0}
+.slot.empty .front{background:#0a2560;border-color:#203f8a}
+.slot.nopts .back{background:linear-gradient(#5d6d93,#3c4a6e)}
+.bbottom{display:flex;justify-content:space-between;align-items:flex-end;gap:2vw}
+.bteam{min-width:22vw;text-align:center;padding:1vh 1.5vw;border:.5vh solid var(--gold);border-radius:1.4vh;background:linear-gradient(#0a2a73,#051a4c)}
+.bteam .nm{font-size:3vh;font-weight:800;text-transform:uppercase;color:var(--gold)}
+.bteam .sc{font-size:7vh;font-weight:900;line-height:1.05}
+.bstrikes{font-size:7vh;font-weight:900;color:var(--red);letter-spacing:1vw;text-shadow:0 0 2vh rgba(227,38,43,.7)}
+.mult{font-size:2.6vh;font-weight:800;color:var(--gold);text-align:center}
+.xover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vw;pointer-events:none;opacity:0;transition:opacity .15s}
+.xover.on{opacity:1}
+.xover span{font-size:42vh;font-weight:900;color:var(--red);line-height:1;-webkit-text-stroke:1vh #fff;text-shadow:0 0 6vh rgba(227,38,43,.9);font-family:Arial Black,Arial,sans-serif}
+.titlescr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,#1a4fc4 0%,#0b2f7d 45%,#04133a 90%)}
+.titlescr .big{font-size:15vh;font-weight:900;color:var(--gold);text-transform:uppercase;text-align:center;line-height:1;
+  text-shadow:0 1vh 0 #7a5600,0 0 6vh rgba(247,201,72,.6);padding:0 4vw}
+.titlescr .sub{margin-top:5vh;font-size:4vh;font-weight:700;display:flex;gap:6vw}
+.soundgate{position:fixed;bottom:2vh;right:2vw;background:rgba(0,0,0,.6);padding:1vh 1.5vw;border-radius:1vh;font-size:2vh;cursor:pointer}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pulse{animation:pulse .5s ease 2}
+</style>
+</head>
+<body>
+<script>
+/* ===================== SHARED ===================== */
+const IS_BOARD = location.hash === '#board';
+const KEY = 'feudgame.v1';
+
+const SAMPLE_ROUNDS = [
+ {q:"Name something people bring to a tailgate.",mult:1,answers:[["Grill",32],["Cooler",24],["Lawn chairs",14],["Beer",11],["Football",8],["Chips",6]]},
+ {q:"Name something you'd find on a farm.",mult:1,answers:[["Tractor",35],["Cows",22],["Barn",15],["Chickens",11],["Hay bales",8],["Pigs",5],["Dog",4]]},
+ {q:"Name something people do to stay warm in winter.",mult:1,answers:[["Blanket",30],["Hot cocoa",22],["Fireplace",18],["Wear layers",14],["Turn up heat",10]]},
+ {q:"Name a reason you might be late to a family dinner.",mult:2,answers:[["Traffic",38],["Work",21],["Overslept",12],["The kids",10],["Lost keys",7],["Forgot",5]]},
+ {q:"Name something people collect.",mult:3,answers:[["Coins",29],["Stamps",25],["Cards",16],["Records",10],["Rocks",8],["Shot glasses",5]]}
+].map(r=>({q:r.q,mult:r.mult,answers:r.answers.map(([t,p])=>({t,p}))}));
+
+function freshRound(){ return {rev:[],strikes:0,awarded:false}; }
+function defaultState(){
+  return {title:"Family Feud",showQuestion:false,screen:"title",
+    teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}],
+    rounds:JSON.parse(JSON.stringify(SAMPLE_ROUNDS)),cur:0,rs:freshRound(),ev:{n:0,kind:""}};
+}
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rounds) return s; }catch(e){} return defaultState(); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function curRound(S){ return S.rounds[S.cur] || {q:"",mult:1,answers:[]}; }
+function bankOf(S){
+  if(S.rs.awarded) return 0;
+  const r=curRound(S); let sum=0;
+  r.answers.forEach((a,i)=>{ if(S.rs.rev[i]===1) sum+=(+a.p||0); });
+  return sum*(+r.mult||1);
+}
+
+/* ===================== BOARD ===================== */
+function bootBoard(){
+  document.body.className='board';
+  document.body.innerHTML=`
+   <div class="bwrap">
+     <div class="btop"><div class="btitle" id="bt"></div><div class="bank" id="bb">0</div><div class="btitle" style="visibility:hidden" id="bt2"></div></div>
+     <div class="bq" id="bqq"></div>
+     <div class="grid" id="bg"></div>
+     <div class="bbottom">
+       <div class="bteam" id="t0"><div class="nm"></div><div class="sc"></div></div>
+       <div><div class="mult" id="bm"></div><div class="bstrikes" id="bs"></div></div>
+       <div class="bteam" id="t1"><div class="nm"></div><div class="sc"></div></div>
+     </div>
+   </div>
+   <div class="xover" id="xo"></div>
+   <div class="titlescr hidden" id="ts"><div class="big" id="tsb"></div><div class="sub" id="tss"></div></div>
+   <div class="soundgate" id="sg">🔈 Click anywhere to enable sound · F11 for fullscreen</div>`;
+
+  let ctx=null, lastEv=null, lastRound=null, xTimer=null;
+  const sg=document.getElementById('sg');
+  document.addEventListener('click',()=>{ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); } sg.classList.add('hidden'); });
+
+  function tone(freq,start,dur,type='sine',vol=.25){
+    if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
+    const t=ctx.currentTime+start; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur); o.start(t); o.stop(t+dur+.05);
+  }
+  const sounds={
+    reveal(){ tone(1046,0,.5,'sine',.3); tone(1568,.08,.7,'sine',.25); tone(2093,.16,.9,'triangle',.12); },
+    strike(){ tone(110,0,.9,'sawtooth',.35); tone(117,0,.9,'square',.15); },
+    award(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.11,.5,'triangle',.25)); },
+    title(){ [392,523,659,784].forEach((f,i)=>tone(f,i*.15,.6,'triangle',.22)); }
+  };
+  sounds.buzz=sounds.strike;
+
+  function showX(n){
+    const xo=document.getElementById('xo'); xo.innerHTML='<span>✕</span>'.repeat(Math.max(1,n));
+    xo.classList.add('on'); clearTimeout(xTimer); xTimer=setTimeout(()=>xo.classList.remove('on'),1600);
+  }
+
+  function render(S){
+    const r=curRound(S);
+    document.getElementById('bt').textContent=S.title;
+    document.getElementById('bt2').textContent=S.title;
+    document.getElementById('bb').textContent=bankOf(S);
+    document.getElementById('bqq').textContent=S.showQuestion?r.q:'';
+    const m=+r.mult||1; document.getElementById('bm').textContent=m>1?(m===2?'DOUBLE POINTS':m===3?'TRIPLE POINTS':m+'× POINTS'):'';
+    document.getElementById('bs').textContent='✕'.repeat(S.rs.strikes);
+    S.teams.forEach((t,i)=>{ const el=document.getElementById('t'+i); if(!el) return;
+      el.querySelector('.nm').textContent=t.name; el.querySelector('.sc').textContent=t.score; });
+
+    const g=document.getElementById('bg'), roundKey=S.cur+'|'+r.answers.length;
+    if(roundKey!==lastRound || g.children.length!==8){
+      g.innerHTML=''; for(let i=0;i<8;i++){ const d=document.createElement('div'); d.className='slot';
+        d.innerHTML='<div class="card"><div class="face front"><div class="num"></div></div><div class="face back"><div class="at"></div><div class="ap"></div></div></div>'; g.appendChild(d); }
+      lastRound=roundKey;
+    }
+    [...g.children].forEach((d,i)=>{
+      const a=r.answers[i], st=S.rs.rev[i]||0;
+      d.classList.toggle('empty',!a);
+      d.querySelector('.num').textContent=a?i+1:'';
+      d.querySelector('.num').style.visibility=a?'visible':'hidden';
+      d.querySelector('.at').textContent=a?a.t:'';
+      d.querySelector('.ap').textContent=a?a.p:'';
+      d.classList.toggle('rev',!!(a&&st));
+      d.classList.toggle('nopts',st===2);
+    });
+
+    const ts=document.getElementById('ts');
+    ts.classList.toggle('hidden',S.screen!=='title');
+    document.getElementById('tsb').textContent=S.title;
+    document.getElementById('tss').innerHTML=S.teams.map(t=>`<span>${esc(t.name)}: ${t.score}</span>`).join('');
+
+    if(lastEv!==null && S.ev.n!==lastEv){
+      const k=S.ev.kind;
+      if(sounds[k]) sounds[k]();
+      if(k==='strike') showX(S.rs.strikes);
+      if(k==='buzz') showX(1);
+      if(k==='award'){ const el=document.getElementById('t'+S.ev.team); if(el){ el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); } }
+    }
+    lastEv=S.ev.n;
+  }
+
+  render(load());
+  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='feud') render(e.data.S); });
+  window.addEventListener('storage',e=>{ if(e.key===KEY&&e.newValue){ try{ render(JSON.parse(e.newValue)); }catch(_){} } });
+  if(window.opener) try{ window.opener.postMessage({type:'feud-ready'},'*'); }catch(_){}
+}
+
+/* ===================== HOST ===================== */
+function bootHost(){
+  let S=load(), boardWin=null, tab='play';
+  document.body.className='host';
+  document.body.innerHTML=`
+  <div class="hbar">
+    <h1>🎤 Feud Host</h1>
+    <div class="tabs"><button data-t="play" class="on">Play</button><button data-t="edit">Questions</button><button data-t="settings">Settings</button></div>
+    <div class="sp"></div>
+    <span id="bstat" class="muted" style="color:#cfe0ff"></span>
+    <button class="b gold" id="openBoard">📺 Open Game Board</button>
+  </div>
+  <div class="wrap">
+    <div id="tab-play"></div>
+    <div id="tab-edit" class="hidden"></div>
+    <div id="tab-settings" class="hidden"></div>
+  </div>`;
+
+  function send(ev){
+    if(ev){ S.ev={...ev,n:(S.ev.n||0)+1}; }
+    try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
+    if(boardWin&&!boardWin.closed){ try{ boardWin.postMessage({type:'feud',S},'*'); }catch(e){} }
+    status();
+  }
+  function status(){ document.getElementById('bstat').textContent = boardWin&&!boardWin.closed ? 'Board connected ✓' : 'Board not open'; }
+  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='feud-ready'){ if(!boardWin||boardWin.closed) boardWin=e.source; send(); } });
+  document.getElementById('openBoard').onclick=()=>{
+    boardWin=window.open(location.href.split('#')[0]+'#board','feudBoard','width=1280,height=720');
+    setTimeout(()=>send(),400);
+  };
+  setInterval(status,2000);
+
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+    tab=b.dataset.t; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    ['play','edit','settings'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));
+    renderAll();
+  });
+
+  /* ---- actions ---- */
+  const A={
+    reveal(i,mode){ const r=curRound(S); if(!r.answers[i]) return;
+      const cur=S.rs.rev[i]||0;
+      if(cur && mode!==0){ return; }
+      S.rs.rev[i]=mode; send(mode?{kind:'reveal'}:null); renderPlay(); },
+    toggle(i){ const cur=S.rs.rev[i]||0; A.reveal(i,cur?0:1); },
+    strike(){ S.rs.strikes=Math.min(3,S.rs.strikes+1); send({kind:'strike'}); renderPlay(); },
+    buzz(){ send({kind:'buzz'}); },
+    clearStrikes(){ S.rs.strikes=0; send(); renderPlay(); },
+    award(t){ const b=bankOf(S); if(!b) return; S.teams[t].score+=b; S.rs.awarded=true; send({kind:'award',team:t}); renderPlay(); },
+    revealRest(){ curRound(S).answers.forEach((a,i)=>{ if(!S.rs.rev[i]) S.rs.rev[i]=2; }); send({kind:'reveal'}); renderPlay(); },
+    resetRound(){ S.rs=freshRound(); send(); renderPlay(); },
+    go(i){ if(i<0||i>=S.rounds.length) return; S.cur=i; S.rs=freshRound(); S.screen='round'; send(); renderPlay(); },
+    screen(s){ S.screen=s; send(s==='title'?{kind:'title'}:null); renderPlay(); },
+    adj(t,d){ S.teams[t].score=Math.max(0,S.teams[t].score+d); send(); renderPlay(); }
+  };
+
+  /* ---- PLAY TAB ---- */
+  function renderPlay(){
+    const el=document.getElementById('tab-play'), r=curRound(S), bank=bankOf(S);
+    if(!S.rounds.length){ el.innerHTML='<div class="panel warn">No questions yet — add some on the Questions tab.</div>'; return; }
+    el.innerHTML=`
+    <div class="panel">
+      <div class="row">
+        <button class="b" data-a="prev">◀ Prev</button>
+        <select id="roundSel">${S.rounds.map((x,i)=>`<option value="${i}" ${i===S.cur?'selected':''}>Round ${i+1}: ${esc(x.q.slice(0,50))}</option>`).join('')}</select>
+        <button class="b" data-a="next">Next ▶</button>
+        <select id="multSel">${[1,2,3].map(m=>`<option value="${m}" ${(+r.mult||1)===m?'selected':''}>${['Single','Double','Triple'][m-1]} points</option>`).join('')}</select>
+        <div class="sp" style="flex:1"></div>
+        <button class="b ${S.screen==='title'?'pri':''}" data-a="title">Title screen</button>
+        <button class="b ${S.screen==='round'?'pri':''}" data-a="board">Show board</button>
+      </div>
+      <div class="q">${esc(r.q)}</div>
+      <div id="ans">${r.answers.map((a,i)=>{ const st=S.rs.rev[i]||0; return `
+        <div class="ans s${st}">
+          <div class="n">${i+1}</div><div class="t">${esc(a.t)}</div><div class="p">${a.p}</div>
+          <div class="row">${st?`<button class="b" data-hide="${i}">Hide</button>`:
+            `<button class="b pri" data-rev="${i}">Reveal</button><button class="b" data-rev0="${i}" title="Reveal without adding to the bank">No pts</button>`}</div>
+        </div>`;}).join('')}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="b" data-a="rest">Reveal remaining (no points)</button>
+        <button class="b" data-a="reset">Reset round</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row" style="gap:18px">
+        <div><div class="muted">Strikes</div><div class="strk">${'✕'.repeat(S.rs.strikes)||'–'}</div></div>
+        <button class="b red big" data-a="strike">✕ Strike</button>
+        <button class="b big" data-a="buzz" title="Shows one X without counting a strike (face-off miss)">✕ Buzz only</button>
+        <button class="b" data-a="clr">Clear strikes</button>
+        <div style="flex:1"></div>
+        <div><div class="muted">Bank ${(+r.mult||1)>1?'(×'+r.mult+')':''}</div><div class="stat">${bank}${S.rs.awarded?' <span class="muted">(awarded)</span>':''}</div></div>
+        ${S.teams.map((t,i)=>`<button class="b gold big" data-award="${i}" ${bank?'':'disabled'}>Award → ${esc(t.name)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="teams">${S.teams.map((t,i)=>`
+      <div class="team panel" style="margin:0">
+        <div class="muted">${esc(t.name)}</div><div class="sc">${t.score}</div>
+        <div class="row"><button class="b" data-adj="${i}" data-d="-10">−10</button><button class="b" data-adj="${i}" data-d="-1">−1</button>
+        <button class="b" data-adj="${i}" data-d="1">+1</button><button class="b" data-adj="${i}" data-d="10">+10</button>
+        <input type="number" style="width:80px" id="cust${i}" placeholder="pts"><button class="b" data-cust="${i}">Add</button></div>
+      </div>`).join('')}</div>
+    <p class="muted" style="margin-top:14px">Keys: <span class="kbd">1</span>–<span class="kbd">8</span> reveal ·
+      <span class="kbd">X</span> strike · <span class="kbd">B</span> buzz only · <span class="kbd">←</span>/<span class="kbd">→</span> change round ·
+      <span class="kbd">T</span> title screen</p>`;
+
+    el.querySelector('#roundSel').onchange=e=>A.go(+e.target.value);
+    el.querySelector('#multSel').onchange=e=>{ r.mult=+e.target.value; send(); renderPlay(); };
+    el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>A.reveal(+b.dataset.rev,1));
+    el.querySelectorAll('[data-rev0]').forEach(b=>b.onclick=()=>A.reveal(+b.dataset.rev0,2));
+    el.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>A.reveal(+b.dataset.hide,0));
+    el.querySelectorAll('[data-award]').forEach(b=>b.onclick=()=>A.award(+b.dataset.award));
+    el.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>A.adj(+b.dataset.adj,+b.dataset.d));
+    el.querySelectorAll('[data-cust]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.cust, v=parseInt(document.getElementById('cust'+i).value,10); if(v) A.adj(i,v); });
+    const map={prev:()=>A.go(S.cur-1),next:()=>A.go(S.cur+1),title:()=>A.screen('title'),board:()=>A.screen('round'),
+      rest:A.revealRest,reset:A.resetRound,strike:A.strike,buzz:A.buzz,clr:A.clearStrikes};
+    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=map[b.dataset.a]);
+  }
+
+  /* ---- QUESTIONS TAB ---- */
+  function renderEdit(){
+    const el=document.getElementById('tab-edit');
+    el.innerHTML=`
+    <div class="panel"><div class="row">
+      <button class="b pri" id="addR">+ Add round</button>
+      <button class="b" id="exp">⬇ Export questions (.json)</button>
+      <label class="b" style="cursor:pointer">⬆ Import questions<input type="file" id="imp" accept=".json,application/json" class="hidden"></label>
+      <button class="b" id="samp">Load sample questions</button>
+    </div><p class="muted" style="margin:8px 0 0">Up to 8 answers per round, highest points first. Changes save automatically in this browser. Export a backup file before game night.</p></div>
+    ${S.rounds.map((r,ri)=>`
+      <div class="rcard panel">
+        <div class="row"><b>Round ${ri+1}</b>
+          <select data-mult="${ri}">${[1,2,3].map(m=>`<option value="${m}" ${(+r.mult||1)===m?'selected':''}>${['Single','Double','Triple'][m-1]}</option>`).join('')}</select>
+          <span style="flex:1"></span>
+          <button class="b" data-up="${ri}">↑</button><button class="b" data-down="${ri}">↓</button>
+          <button class="b" data-del="${ri}">Delete</button></div>
+        <input class="qin" style="margin-top:8px" data-q="${ri}" value="${esc(r.q)}" placeholder="Survey question">
+        ${Array.from({length:8},(_,ai)=>{ const a=r.answers[ai]||{t:'',p:''}; return `
+          <div class="ah"><span class="muted">${ai+1}.</span>
+          <input data-at="${ri}.${ai}" value="${esc(a.t)}" placeholder="Answer">
+          <input type="number" data-ap="${ri}.${ai}" value="${a.p}" placeholder="Pts"></div>`;}).join('')}
+      </div>`).join('')}`;
+
+    const commit=()=>{ send(); };
+    el.querySelector('#addR').onclick=()=>{ S.rounds.push({q:'',mult:1,answers:[]}); commit(); renderEdit(); window.scrollTo(0,document.body.scrollHeight); };
+    el.querySelector('#samp').onclick=()=>{ if(confirm('Replace your questions with the samples?')){ S.rounds=JSON.parse(JSON.stringify(SAMPLE_ROUNDS)); S.cur=0; S.rs=freshRound(); commit(); renderEdit(); } };
+    el.querySelector('#exp').onclick=()=>{
+      const blob=new Blob([JSON.stringify({title:S.title,rounds:S.rounds},null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='feud-questions.json'; a.click();
+    };
+    el.querySelector('#imp').onchange=e=>{
+      const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+      rd.onload=()=>{ try{ const d=JSON.parse(rd.result); const rounds=Array.isArray(d)?d:d.rounds;
+          if(!Array.isArray(rounds)) throw 0;
+          S.rounds=rounds.map(r=>({q:String(r.q||''),mult:+r.mult||1,answers:(r.answers||[]).slice(0,8).map(a=>({t:String(a.t??a[0]??''),p:+(a.p??a[1])||0}))}));
+          if(d.title) S.title=d.title; S.cur=0; S.rs=freshRound(); commit(); renderEdit(); alert('Imported '+S.rounds.length+' rounds.');
+        }catch(_){ alert('That file did not look like a questions export.'); } };
+      rd.readAsText(f);
+    };
+    const tidy=ri=>{ const r=S.rounds[ri]; r.answers=r.answers.filter(a=>a&&(a.t||a.p)); };
+    el.querySelectorAll('[data-q]').forEach(i=>i.oninput=()=>{ S.rounds[+i.dataset.q].q=i.value; commit(); });
+    el.querySelectorAll('[data-mult]').forEach(i=>i.onchange=()=>{ S.rounds[+i.dataset.mult].mult=+i.value; commit(); });
+    const setA=(key,field,val)=>{ const [ri,ai]=key.split('.').map(Number); const r=S.rounds[ri];
+      const arr=Array.from({length:8},(_,k)=>r.answers[k]||{t:'',p:''}); arr[ai][field]=val; r.answers=arr; };
+    el.querySelectorAll('[data-at]').forEach(i=>{ i.oninput=()=>{ setA(i.dataset.at,'t',i.value); }; i.onchange=()=>{ tidy(+i.dataset.at.split('.')[0]); commit(); }; });
+    el.querySelectorAll('[data-ap]').forEach(i=>{ i.oninput=()=>{ setA(i.dataset.ap,'p',parseInt(i.value,10)||0); }; i.onchange=()=>{ tidy(+i.dataset.ap.split('.')[0]); commit(); }; });
+    el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(!confirm('Delete this round?')) return; S.rounds.splice(+b.dataset.del,1); S.cur=Math.min(S.cur,Math.max(0,S.rounds.length-1)); S.rs=freshRound(); commit(); renderEdit(); });
+    const mv=(i,d)=>{ const j=i+d; if(j<0||j>=S.rounds.length) return; [S.rounds[i],S.rounds[j]]=[S.rounds[j],S.rounds[i]]; commit(); renderEdit(); };
+    el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,-1));
+    el.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>mv(+b.dataset.down,1));
+  }
+
+  /* ---- SETTINGS TAB ---- */
+  function renderSettings(){
+    const el=document.getElementById('tab-settings');
+    el.innerHTML=`
+    <div class="panel">
+      <p><b>Game title</b><br><input id="st" value="${esc(S.title)}" style="width:320px"></p>
+      ${S.teams.map((t,i)=>`<p><b>Team ${i+1} name</b><br><input data-tn="${i}" value="${esc(t.name)}" style="width:320px"></p>`).join('')}
+      <p><label><input type="checkbox" id="sq" ${S.showQuestion?'checked':''}> Show the question on the game board</label>
+        <br><span class="muted">Off = host reads it out loud, like the TV show.</span></p>
+      <div class="row"><button class="b" id="rs">Reset team scores to 0</button><button class="b" id="ra">Reset everything (scores, questions, title)</button></div>
+    </div>
+    <div class="panel muted" style="font-size:14px;line-height:1.6">
+      <b style="color:#18202f">Game-night setup</b><br>
+      1. Connect the TV/projector and set it to <i>extend</i> your display (not mirror).<br>
+      2. Click <b>Open Game Board</b>, drag that window onto the TV, click inside it once (turns on sound), then press <b>F11</b> for fullscreen.<br>
+      3. Run the game from this window. Answers and points are only shown here.
+    </div>`;
+    el.querySelector('#st').oninput=e=>{ S.title=e.target.value; send(); };
+    el.querySelectorAll('[data-tn]').forEach(i=>i.oninput=()=>{ S.teams[+i.dataset.tn].name=i.value; send(); });
+    el.querySelector('#sq').onchange=e=>{ S.showQuestion=e.target.checked; send(); };
+    el.querySelector('#rs').onclick=()=>{ if(confirm('Reset both scores to 0?')){ S.teams.forEach(t=>t.score=0); S.rs=freshRound(); send(); } };
+    el.querySelector('#ra').onclick=()=>{ if(confirm('Erase everything and start over with sample questions?')){ S=defaultState(); send(); renderSettings(); } };
+  }
+
+  function renderAll(){ if(tab==='play') renderPlay(); if(tab==='edit') renderEdit(); if(tab==='settings') renderSettings(); }
+
+  document.addEventListener('keydown',e=>{
+    if(tab!=='play'||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    const k=e.key.toLowerCase();
+    if(k>='1'&&k<='8'){ A.toggle(+k-1); }
+    else if(k==='x') A.strike();
+    else if(k==='b') A.buzz();
+    else if(k==='arrowright') A.go(S.cur+1);
+    else if(k==='arrowleft') A.go(S.cur-1);
+    else if(k==='t') A.screen(S.screen==='title'?'round':'title');
+  });
+
+  renderAll(); status();
+}
+
+IS_BOARD ? bootBoard() : bootHost();
+</script>
+</body>
+</html>
