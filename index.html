@@ -113,9 +113,19 @@ const SAMPLE_ROUNDS = [
  {q:"Name something people do at a Christmas party.",mult:3,answers:[["Eat",35],["Swap gifts",25],["Play games",16],["Dance",11],["Sing",8],["Take photos",5]]}
 ].map(r=>({q:r.q,mult:r.mult,answers:r.answers.map(([t,p])=>({t,p}))}));
 
+const MORE_ROUNDS = [
+ {q:"Name a popular Christmas song.",mult:1,answers:[["We Wish You a Merry Christmas",23],["Jingle Bells",20],["Frosty the Snowman",17],["Deck the Halls",15],["Joy to the World",11],["Santa Claus Is Comin' to Town",9],["Silent Night",7]]},
+ {q:"Name a popular Christmas movie.",mult:1,answers:[["The Grinch",21],["Home Alone",17],["A Christmas Carol",15],["A Christmas Story",14],["Elf",14],["It's a Wonderful Life",12],["The Santa Clause",7]]},
+ {q:"Name something you find in a stocking.",mult:1,answers:[["Candy / Fruit",25],["Small toys",23],["Toothbrush or toothpaste",17],["Gift cards",17],["Clothing (socks, gloves)",11],["Money",7]]},
+ {q:"Name something people usually do on Christmas Eve.",mult:1,answers:[["Open a gift",26],["Leave cookies for Santa",24],["Have dinner",21],["Watch Christmas movies",17],["Hang stockings",8],["Attend a church service",6]]},
+ {q:"Name something you hang on a Christmas tree.",mult:1,answers:[["Ornaments",38],["Lights",23],["A star / angel",18],["Garland",14],["Tinsel",7]]},
+ {q:"Name something often served at Christmas dinner.",mult:1,answers:[["Turkey",23],["Ham",21],["Mashed potatoes",13],["Stuffing",13],["Rolls",11],["Green beans",7],["Gravy",7],["Cranberry sauce",5]]}
+].map(r=>({q:r.q,mult:r.mult,answers:r.answers.map(([t,p])=>({t,p}))}));
+SAMPLE_ROUNDS.push(...JSON.parse(JSON.stringify(MORE_ROUNDS)));
+
 function freshRound(){ return {rev:[],strikes:0,awarded:false}; }
 function defaultState(){
-  return {title:"Family Christmas Feud",showQuestion:true,v2:1,v3:1,v4:1,music:{on:true,vol:.5,src:"carols"},screen:"title",
+  return {title:"Family Christmas Feud",showQuestion:true,v2:1,v3:1,v4:1,v5:1,music:{on:true,vol:.5,src:"carols"},screen:"title",
     teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}],
     rounds:JSON.parse(JSON.stringify(SAMPLE_ROUNDS)),cur:0,rs:freshRound(),ev:{n:0,kind:""}};
 }
@@ -124,7 +134,8 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rou
       const onlyOld=s.rounds.every(r=>OLD.some(k=>(r.q||'').includes(k)));
       const fresh=JSON.parse(JSON.stringify(SAMPLE_ROUNDS));
       if(onlyOld){ s.rounds=fresh; s.cur=0; s.rs=freshRound(); } else s.rounds=s.rounds.concat(fresh);
-      s.v4=1; } return s; } }catch(e){} return defaultState(); }
+      s.v4=1; }
+    if(!s.v5){ const have=new Set(s.rounds.map(r=>r.q)); MORE_ROUNDS.forEach(r=>{ if(!have.has(r.q)) s.rounds.push(JSON.parse(JSON.stringify(r))); }); s.v5=1; } return s; } }catch(e){} return defaultState(); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function curRound(S){ return S.rounds[S.cur] || {q:"",mult:1,answers:[]}; }
 function bankOf(S){
@@ -285,6 +296,7 @@ function bootBoard(){
       d.querySelector('.num').textContent=a?i+1:'';
       d.querySelector('.num').style.visibility=a?'visible':'hidden';
       d.querySelector('.at').textContent=a?a.t:'';
+      { const L=a?a.t.length:0; d.querySelector('.at').style.fontSize=L>24?'3vh':L>18?'3.5vh':''; }
       d.querySelector('.ap').textContent=a?a.p:'';
       d.classList.toggle('rev',!!(a&&st));
       d.classList.toggle('nopts',st===2);
