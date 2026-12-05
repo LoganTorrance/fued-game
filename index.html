@@ -103,20 +103,28 @@ const IS_BOARD = location.hash === '#board';
 const KEY = 'feudgame.v1';
 
 const SAMPLE_ROUNDS = [
- {q:"Name something people bring to a tailgate.",mult:1,answers:[["Grill",32],["Cooler",24],["Lawn chairs",14],["Beer",11],["Football",8],["Chips",6]]},
- {q:"Name something you'd find on a farm.",mult:1,answers:[["Tractor",35],["Cows",22],["Barn",15],["Chickens",11],["Hay bales",8],["Pigs",5],["Dog",4]]},
- {q:"Name something people do to stay warm in winter.",mult:1,answers:[["Blanket",30],["Hot cocoa",22],["Fireplace",18],["Wear layers",14],["Turn up heat",10]]},
- {q:"Name a reason you might be late to a family dinner.",mult:2,answers:[["Traffic",38],["Work",21],["Overslept",12],["The kids",10],["Lost keys",7],["Forgot",5]]},
- {q:"Name something people collect.",mult:3,answers:[["Coins",29],["Stamps",25],["Cards",16],["Records",10],["Rocks",8],["Shot glasses",5]]}
+ {q:"Name something a mail carrier deals with in December.",mult:1,answers:[["Tons of packages",30],["Snow",20],["Dogs",15],["Icy steps",12],["Long hours",9],["Heavy boxes",6],["Cookies from fans",5],["Wrong addresses",3]]},
+ {q:"Name a place parents hide Christmas presents.",mult:1,answers:[["Closet",30],["Under the bed",20],["Attic",15],["Car trunk",12],["Garage",9],["Basement",6],["Neighbor's house",5],["Laundry room",3]]},
+ {q:"Name a Christmas character who isn't Santa.",mult:1,answers:[["Rudolph",25],["Frosty",20],["The Grinch",16],["Elves",12],["Mrs. Claus",10],["Scrooge",8],["Jack Frost",5],["Nutcracker",4]]},
+ {q:"Name something that smells like Christmas.",mult:1,answers:[["Pine tree",25],["Cookies",20],["Cinnamon",16],["Gingerbread",12],["Candles",10],["Peppermint",8],["Hot cocoa",5],["Fireplace",4]]},
+ {q:"Name something an elf might complain about.",mult:1,answers:[["Long hours",32],["Cold weather",22],["Paper cuts",15],["Glitter everywhere",11],["No days off",9],["Santa's jokes",7],["Pointy shoes",4]]},
+ {q:"Name a reason people dread Christmas shopping.",mult:2,answers:[["Crowds",38],["Traffic",19],["Spending money",14],["Long lines",10],["Parking",8],["Out of stock",7],["Can't decide",4]]},
+ {q:"Name something pets do to the Christmas tree.",mult:2,answers:[["Climb it",35],["Knock it over",18],["Drink the water",14],["Bat ornaments",11],["Chew the lights",8],["Sleep under it",6],["Eat tinsel",5],["Pee on it",3]]},
+ {q:"Name something people do at a Christmas party.",mult:3,answers:[["Eat",35],["Swap gifts",25],["Play games",16],["Dance",11],["Sing",8],["Take photos",5]]}
 ].map(r=>({q:r.q,mult:r.mult,answers:r.answers.map(([t,p])=>({t,p}))}));
 
 function freshRound(){ return {rev:[],strikes:0,awarded:false}; }
 function defaultState(){
-  return {title:"Family Christmas Feud",showQuestion:true,v2:1,v3:1,music:{on:true,vol:.5,src:"carols"},screen:"title",
+  return {title:"Family Christmas Feud",showQuestion:true,v2:1,v3:1,v4:1,music:{on:true,vol:.5,src:"carols"},screen:"title",
     teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}],
     rounds:JSON.parse(JSON.stringify(SAMPLE_ROUNDS)),cur:0,rs:freshRound(),ev:{n:0,kind:""}};
 }
-function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rounds){ if(!s.v2){ s.showQuestion=true; s.v2=1; } if(!s.v3){ if(!s.title||s.title==='Family Feud') s.title='Family Christmas Feud'; s.music={on:true,vol:.5,src:'carols'}; s.v3=1; } return s; } }catch(e){} return defaultState(); }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rounds){ if(!s.v2){ s.showQuestion=true; s.v2=1; } if(!s.v3){ if(!s.title||s.title==='Family Feud') s.title='Family Christmas Feud'; s.music={on:true,vol:.5,src:'carols'}; s.v3=1; }
+    if(!s.v4){ const OLD=['tailgate','on a farm','stay warm','late to a family dinner','people collect'];
+      const onlyOld=s.rounds.every(r=>OLD.some(k=>(r.q||'').includes(k)));
+      const fresh=JSON.parse(JSON.stringify(SAMPLE_ROUNDS));
+      if(onlyOld){ s.rounds=fresh; s.cur=0; s.rs=freshRound(); } else s.rounds=s.rounds.concat(fresh);
+      s.v4=1; } return s; } }catch(e){} return defaultState(); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function curRound(S){ return S.rounds[S.cur] || {q:"",mult:1,answers:[]}; }
 function bankOf(S){
@@ -451,7 +459,7 @@ function bootHost(){
       <button class="b pri" id="addR">+ Add round</button>
       <button class="b" id="exp">⬇ Export questions (.json)</button>
       <label class="b" style="cursor:pointer">⬆ Import questions<input type="file" id="imp" accept=".json,application/json" class="hidden"></label>
-      <button class="b" id="samp">Load sample questions</button>
+      <button class="b" id="samp">Load built-in Christmas questions</button>
     </div><p class="muted" style="margin:8px 0 0">Up to 8 answers per round, highest points first. Changes save automatically in this browser. Export a backup file before game night.</p></div>
     ${S.rounds.map((r,ri)=>`
       <div class="rcard panel">
@@ -469,7 +477,7 @@ function bootHost(){
 
     const commit=()=>{ send(); };
     el.querySelector('#addR').onclick=()=>{ S.rounds.push({q:'',mult:1,answers:[]}); commit(); renderEdit(); window.scrollTo(0,document.body.scrollHeight); };
-    el.querySelector('#samp').onclick=()=>{ if(confirm('Replace your questions with the samples?')){ S.rounds=JSON.parse(JSON.stringify(SAMPLE_ROUNDS)); S.cur=0; S.rs=freshRound(); commit(); renderEdit(); } };
+    el.querySelector('#samp').onclick=()=>{ if(confirm('Replace your questions with the built-in Christmas questions?')){ S.rounds=JSON.parse(JSON.stringify(SAMPLE_ROUNDS)); S.cur=0; S.rs=freshRound(); commit(); renderEdit(); } };
     el.querySelector('#exp').onclick=()=>{
       const blob=new Blob([JSON.stringify({title:S.title,rounds:S.rounds},null,2)],{type:'application/json'});
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='feud-questions.json'; a.click();
