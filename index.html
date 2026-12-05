@@ -41,7 +41,7 @@ input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c7cfdd;bord
 .team{border:1px solid #e3e7ef;border-radius:10px;padding:12px}
 .team .sc{font-size:34px;font-weight:800;color:#0b4d27}
 .rcard{border:1px solid #e3e7ef;border-radius:10px;padding:12px;margin-bottom:12px}
-.rcard .ah{display:grid;grid-template-columns:28px 1fr 80px;gap:6px;margin-top:6px;align-items:center}
+.rcard .ah{display:grid;grid-template-columns:28px 1fr 80px 40px;gap:6px;margin-top:6px;align-items:center}
 .rcard .qin{width:100%;font-size:16px;font-weight:600}
 .kbd{display:inline-block;border:1px solid #c7cfdd;border-bottom-width:2px;border-radius:4px;padding:0 6px;font-size:12px;background:#fafbfd}
 .hidden{display:none!important}
@@ -527,7 +527,8 @@ function bootHost(){
         ${Array.from({length:8},(_,ai)=>{ const a=r.answers[ai]||{t:'',p:''}; return `
           <div class="ah"><span class="muted">${ai+1}.</span>
           <input data-at="${ri}.${ai}" value="${esc(a.t)}" placeholder="Answer">
-          <input type="number" data-ap="${ri}.${ai}" value="${a.p}" placeholder="Pts"></div>`;}).join('')}
+          <input type="number" data-ap="${ri}.${ai}" value="${a.p}" placeholder="Pts">
+          ${ai<r.answers.length?`<button class="b" data-rm="${ri}.${ai}" title="Remove this answer" style="padding:6px 0;color:#b31b1f">✕</button>`:'<span></span>'}</div>`;}).join('')}
       </div>`).join('')}`;
 
     const commit=()=>{ send(); };
@@ -546,7 +547,15 @@ function bootHost(){
         }catch(_){ alert('That file did not look like a questions export.'); } };
       rd.readAsText(f);
     };
-    const tidy=ri=>{ const r=S.rounds[ri]; r.answers=r.answers.filter(a=>a&&(a.t||a.p)); };
+    el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+      const [ri,ai]=b.dataset.rm.split('.').map(Number); const r=S.rounds[ri];
+      r.answers.splice(ai,1);
+      if(ri===S.cur){ S.rs.rev.splice(ai,1); }
+      r.answers=r.answers.filter(a=>a&&(a.t||a.p));
+      commit(); const y=window.scrollY; renderEdit(); window.scrollTo(0,y);
+    });
+    const tidy=ri=>{ const r=S.rounds[ri], before=r.answers.length; r.answers=r.answers.filter(a=>a&&(a.t||a.p));
+      if(r.answers.length!==before){ setTimeout(()=>{ const y=window.scrollY; renderEdit(); window.scrollTo(0,y); },0); } };
     el.querySelectorAll('[data-q]').forEach(i=>i.oninput=()=>{ S.rounds[+i.dataset.q].q=i.value; commit(); });
     el.querySelectorAll('[data-mult]').forEach(i=>i.onchange=()=>{ S.rounds[+i.dataset.mult].mult=+i.value; commit(); });
     const setA=(key,field,val)=>{ const [ri,ai]=key.split('.').map(Number); const r=S.rounds[ri];
