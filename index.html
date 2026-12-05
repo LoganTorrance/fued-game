@@ -55,7 +55,8 @@ body.board{background:var(--deep);color:#fff;overflow:hidden;height:100vh;user-s
 .btitle{font-size:4.4vh;font-weight:900;letter-spacing:.3vw;color:var(--gold);text-shadow:0 .4vh 0 #7a5600,0 0 2vh rgba(247,201,72,.5);text-transform:uppercase}
 .bank{min-width:14vw;text-align:center;font-size:7vh;font-weight:900;padding:.6vh 2vw;border:.6vh solid var(--gold);border-radius:1.4vh;
   background:linear-gradient(#0a2a73,#051a4c);box-shadow:0 0 3vh rgba(247,201,72,.35) inset}
-.bq{text-align:center;font-size:3.6vh;font-weight:700;min-height:4.5vh;text-shadow:0 .3vh .4vh rgba(0,0,0,.5)}
+.bq{align-self:center;max-width:90vw;text-align:center;font-size:4.6vh;font-weight:800;line-height:1.15;padding:1vh 3vw;border:.4vh solid var(--gold);border-radius:1.2vh;background:rgba(4,19,58,.7);text-shadow:0 .3vh .4vh rgba(0,0,0,.6)}
+.bq:empty{display:none}
 .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);grid-auto-flow:column;gap:1.6vh 1.6vw;
   padding:1.6vh;border:.7vh solid var(--gold);border-radius:2vh;background:#06194d;box-shadow:0 0 4vh rgba(0,0,0,.6)}
 .slot{perspective:120vh}
@@ -105,11 +106,11 @@ const SAMPLE_ROUNDS = [
 
 function freshRound(){ return {rev:[],strikes:0,awarded:false}; }
 function defaultState(){
-  return {title:"Family Feud",showQuestion:false,screen:"title",
+  return {title:"Family Feud",showQuestion:true,v2:1,screen:"title",
     teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}],
     rounds:JSON.parse(JSON.stringify(SAMPLE_ROUNDS)),cur:0,rs:freshRound(),ev:{n:0,kind:""}};
 }
-function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rounds) return s; }catch(e){} return defaultState(); }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rounds){ if(!s.v2){ s.showQuestion=true; s.v2=1; } return s; } }catch(e){} return defaultState(); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function curRound(S){ return S.rounds[S.cur] || {q:"",mult:1,answers:[]}; }
 function bankOf(S){
@@ -147,35 +148,31 @@ function bootBoard(){
     const t=ctx.currentTime+start; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
     g.gain.exponentialRampToValueAtTime(.001,t+dur); o.start(t); o.stop(t+dur+.05);
   }
-  /* Old-school gym scoreboard horn: an electromechanical buzzer driven by
-     60 Hz AC (~120 Hz rasp), rich in harmonics, honky mid-range, flat and loud,
-     with an abrupt cutoff. */
+  /* Old scoreboard horn: short, punchy "BAAP" from a mid-pitched electric
+     horn. Steady tone, slight rasp, quick attack, hard stop. */
   function horn(dur){
     if(!ctx) return;
     const t=ctx.currentTime;
     const out=ctx.createGain(); out.gain.setValueAtTime(0,t);
-    out.gain.linearRampToValueAtTime(.32,t+.015);
-    out.gain.setValueAtTime(.32,t+dur-.03); out.gain.linearRampToValueAtTime(0,t+dur);
-    // distortion for the gritty, overdriven speaker sound
+    out.gain.linearRampToValueAtTime(.35,t+.008);
+    out.gain.setValueAtTime(.35,t+dur-.02); out.gain.linearRampToValueAtTime(0,t+dur);
     const shaper=ctx.createWaveShaper(), curve=new Float32Array(1024);
-    for(let i=0;i<1024;i++){ const x=i/511.5-1; curve[i]=Math.tanh(x*4); }
+    for(let i=0;i<1024;i++){ const x=i/511.5-1; curve[i]=Math.tanh(x*2); }
     shaper.curve=curve;
-    // nasal "honk": boost the mids, roll off the extreme lows and highs
-    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=180;
-    const peak=ctx.createBiquadFilter(); peak.type='peaking'; peak.frequency.value=900; peak.Q.value=1.2; peak.gain.value=12;
-    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3500;
-    const mix=ctx.createGain(); mix.gain.value=.5;
-    mix.connect(shaper); shaper.connect(hp); hp.connect(peak); peak.connect(lp); lp.connect(out); out.connect(ctx.destination);
-    // buzzer armature (~120 Hz) plus a slightly detuned partner for a rough beat
-    [[120,'square'],[121.5,'sawtooth'],[240,'square']].forEach(([f,type],k)=>{
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1100; bp.Q.value=.7;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=4000;
+    const mix=ctx.createGain(); mix.gain.value=.55;
+    mix.connect(shaper); shaper.connect(bp); bp.connect(lp); lp.connect(out); out.connect(ctx.destination);
+    // two horn tones a little out of tune with each other, plus a low growl
+    [[330,'square',.6],[336,'square',.5],[165,'sawtooth',.35]].forEach(([f,type,v])=>{
       const o=ctx.createOscillator(), g=ctx.createGain();
-      o.type=type; o.frequency.value=f; g.gain.value=k===2?.35:.6;
+      o.type=type; o.frequency.value=f; g.gain.value=v;
       o.connect(g); g.connect(mix); o.start(t); o.stop(t+dur+.05);
     });
   }
   const sounds={
     reveal(){ tone(1046,0,.5,'sine',.3); tone(1568,.08,.7,'sine',.25); tone(2093,.16,.9,'triangle',.12); },
-    strike(){ horn(1.4); },
+    strike(){ horn(.75); },
     award(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.11,.5,'triangle',.25)); },
     title(){ [392,523,659,784].forEach((f,i)=>tone(f,i*.15,.6,'triangle',.22)); }
   };
@@ -414,7 +411,7 @@ function bootHost(){
       <p><b>Game title</b><br><input id="st" value="${esc(S.title)}" style="width:320px"></p>
       ${S.teams.map((t,i)=>`<p><b>Team ${i+1} name</b><br><input data-tn="${i}" value="${esc(t.name)}" style="width:320px"></p>`).join('')}
       <p><label><input type="checkbox" id="sq" ${S.showQuestion?'checked':''}> Show the question on the game board</label>
-        <br><span class="muted">Off = host reads it out loud, like the TV show.</span></p>
+        <br><span class="muted">On by default. Turn off if you'd rather read the question out loud, like the TV show.</span></p>
       <div class="row"><button class="b" id="rs">Reset team scores to 0</button><button class="b" id="ra">Reset everything (scores, questions, title)</button></div>
     </div>
     <div class="panel muted" style="font-size:14px;line-height:1.6">
