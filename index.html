@@ -156,9 +156,29 @@ const MORE_ROUNDS = [
 ].map(r=>({q:r.q,mult:r.mult,answers:r.answers.map(([t,p])=>({t,p}))}));
 SAMPLE_ROUNDS.push(...JSON.parse(JSON.stringify(MORE_ROUNDS)));
 
+const EVERYDAY_ROUNDS = [
+ {q:"Name something people do right after they wake up.",answers:[["Check their phone",30],["Use the bathroom",22],["Brush teeth",15],["Make coffee",12],["Stretch",8],["Shower",6],["Hit snooze",4]]},
+ {q:"Name a reason you might call in sick to work.",answers:[["Cold / flu",35],["Stomach bug",20],["Sick kid",14],["Migraine",11],["Hangover",9],["Car trouble",6],["Need a day off",5]]},
+ {q:"Name something you'd find in a junk drawer.",answers:[["Batteries",28],["Rubber bands",18],["Pens",16],["Tape",12],["Keys",10],["Takeout menus",7],["Scissors",5],["Twist ties",4]]},
+ {q:"Name something people lie about on a first date.",answers:[["Age",30],["Job",22],["Weight",16],["Income",12],["Height",9],["Hobbies",6],["Past relationships",5]]},
+ {q:"Name an animal you'd hate to find in your bed.",answers:[["Snake",40],["Spider",22],["Rat / mouse",15],["Skunk",9],["Raccoon",6],["Alligator",5]]},
+ {q:"Name something you do at a gas station besides get gas.",answers:[["Buy snacks",32],["Use the restroom",25],["Lottery tickets",14],["Get a drink",11],["Check tires",8],["Wash windshield",6]]},
+ {q:"Name something people bring on a road trip.",answers:[["Snacks",35],["Music",20],["Map / GPS",14],["Pillow",10],["Phone charger",9],["Water",6],["Sunglasses",4]]},
+ {q:"Name a job where you have to wear a uniform.",answers:[["Police officer",30],["Nurse",20],["Firefighter",16],["Military",12],["Mail carrier",9],["Pilot",7],["Chef",4]]},
+ {q:"Name something you'd see at a county fair.",answers:[["Livestock",30],["Rides",24],["Funnel cakes",16],["Ferris wheel",11],["Corn dogs",8],["Demolition derby",6],["Pig races",4]]},
+ {q:"Name something people are afraid of.",answers:[["Spiders",28],["Heights",22],["Snakes",18],["Dying",12],["Clowns",9],["The dark",6],["Public speaking",5]]},
+ {q:"Name a reason you'd leave a party early.",answers:[["Tired",30],["Bored",22],["Work tomorrow",16],["Not feeling well",12],["Babysitter",9],["Drank too much",6],["Your ex showed up",4]]},
+ {q:"Name something that comes in pairs.",answers:[["Socks",30],["Shoes",26],["Earrings",14],["Gloves",11],["Twins",8],["Dice",5],["Chopsticks",4]]},
+ {q:"Name something people do when they're nervous.",answers:[["Bite nails",32],["Sweat",20],["Pace",15],["Talk too much",12],["Fidget",9],["Eat",7],["Laugh",4]]},
+ {q:"Name something a farmer can't do without.",answers:[["Tractor",35],["Seed",22],["Land",15],["Rain",12],["Pickup truck",7],["Overalls",5],["Coffee",3]]},
+ {q:"Name something you might forget when leaving the house.",answers:[["Keys",38],["Phone",25],["Wallet",15],["Lunch",8],["Glasses",6],["Lock the door",4],["Turn off the stove",3]]},
+ {q:"Name something you'd find in a doctor's waiting room.",answers:[["Magazines",30],["Chairs",22],["TV",15],["Sick people",13],["Vending machine",9],["Clock",6]]}
+].map(r=>({q:r.q,mult:1,answers:r.answers.map(([t,p])=>({t,p}))}));
+SAMPLE_ROUNDS.push(...JSON.parse(JSON.stringify(EVERYDAY_ROUNDS)));
+
 function freshRound(){ return {rev:[],strikes:0,awarded:false}; }
 function defaultState(){
-  return {title:"Family Christmas Feud",showQuestion:true,v2:1,v3:1,v4:1,v5:1,music:{on:true,vol:.5,src:"carols"},screen:"title",
+  return {title:"Family Christmas Feud",showQuestion:true,v2:1,v3:1,v4:1,v5:1,v6:1,music:{on:true,vol:.5,src:"carols"},screen:"title",
     teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}],
     rounds:JSON.parse(JSON.stringify(SAMPLE_ROUNDS)),cur:0,rs:freshRound(),ev:{n:0,kind:""}};
 }
@@ -168,7 +188,8 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.rou
       const fresh=JSON.parse(JSON.stringify(SAMPLE_ROUNDS));
       if(onlyOld){ s.rounds=fresh; s.cur=0; s.rs=freshRound(); } else s.rounds=s.rounds.concat(fresh);
       s.v4=1; }
-    if(!s.v5){ const have=new Set(s.rounds.map(r=>r.q)); MORE_ROUNDS.forEach(r=>{ if(!have.has(r.q)) s.rounds.push(JSON.parse(JSON.stringify(r))); }); s.v5=1; } return s; } }catch(e){} return defaultState(); }
+    if(!s.v5){ const have=new Set(s.rounds.map(r=>r.q)); MORE_ROUNDS.forEach(r=>{ if(!have.has(r.q)) s.rounds.push(JSON.parse(JSON.stringify(r))); }); s.v5=1; }
+    if(!s.v6){ const have=new Set(s.rounds.map(r=>r.q)); EVERYDAY_ROUNDS.forEach(r=>{ if(!have.has(r.q)) s.rounds.push(JSON.parse(JSON.stringify(r))); }); s.v6=1; } return s; } }catch(e){} return defaultState(); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function splitTitle(t){ t=t||''; const m=t.match(/^(.*?)\s*christmas\s*(.*)$/i); if(!m) return {main:t,rib:false}; const main=(m[1]+' '+m[2]).trim(); return main?{main,rib:true}:{main:t,rib:false}; }
 function curRound(S){ return S.rounds[S.cur] || {q:"",mult:1,answers:[]}; }
@@ -514,7 +535,9 @@ function bootHost(){
       <button class="b pri" id="addR">+ Add round</button>
       <button class="b" id="exp">⬇ Export questions (.json)</button>
       <label class="b" style="cursor:pointer">⬆ Import questions<input type="file" id="imp" accept=".json,application/json" class="hidden"></label>
-      <button class="b" id="samp">Load built-in Christmas questions</button>
+      <button class="b" id="samp">Load all built-in questions</button>
+      <button class="b" id="every">Use only everyday questions</button>
+      <button class="b" id="clearAll" style="color:#b31b1f">Delete all rounds</button>
     </div><p class="muted" style="margin:8px 0 0">Up to 8 answers per round, highest points first. Changes save automatically in this browser. Export a backup file before game night.</p></div>
     ${S.rounds.map((r,ri)=>`
       <div class="rcard panel">
@@ -533,7 +556,9 @@ function bootHost(){
 
     const commit=()=>{ send(); };
     el.querySelector('#addR').onclick=()=>{ S.rounds.push({q:'',mult:1,answers:[]}); commit(); renderEdit(); window.scrollTo(0,document.body.scrollHeight); };
-    el.querySelector('#samp').onclick=()=>{ if(confirm('Replace your questions with the built-in Christmas questions?')){ S.rounds=JSON.parse(JSON.stringify(SAMPLE_ROUNDS)); S.cur=0; S.rs=freshRound(); commit(); renderEdit(); } };
+    el.querySelector('#samp').onclick=()=>{ if(confirm('Replace your questions with all the built-in questions (Christmas + everyday)?')){ S.rounds=JSON.parse(JSON.stringify(SAMPLE_ROUNDS)); S.cur=0; S.rs=freshRound(); commit(); renderEdit(); } };
+    el.querySelector('#every').onclick=()=>{ if(confirm('Replace your rounds with just the 16 everyday questions?')){ S.rounds=JSON.parse(JSON.stringify(EVERYDAY_ROUNDS)); S.cur=0; S.rs=freshRound(); commit(); renderEdit(); } };
+    el.querySelector('#clearAll').onclick=()=>{ if(confirm('Delete ALL rounds? (Export a backup first if you might want them back.)')){ S.rounds=[]; S.cur=0; S.rs=freshRound(); commit(); renderEdit(); } };
     el.querySelector('#exp').onclick=()=>{
       const blob=new Blob([JSON.stringify({title:S.title,rounds:S.rounds},null,2)],{type:'application/json'});
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='feud-questions.json'; a.click();
